@@ -5,15 +5,15 @@
 ## 🟢 Блок 1: Фундамент
 *Цель: Поднять пустые контейнеры и убедиться, что Docker работает.*
 
-- [ ] Создать папку `adminbox` и открыть в VS Code.
-- [ ] Создать `.gitignore` (добавить `.env`, `__pycache__`, `*.pyc`).
-- [ ] Создать `requirements.txt` (список зависимостей).
-- [ ] Создать `Dockerfile` (с флагом `--reload` для разработки).
-- [ ] Создать `.env` (пароли для БД и `SECRET_KEY`).
-- [ ] Создать `docker-compose.yml` (сервисы `db` и `app`).
-- [ ] Создать папку `app` и внутри пустой `main.py` (с простым эндпоинтом `/`).
-- [ ] Запустить `docker compose up -d --build`.
-- [ ] Открыть `http://localhost:8000/docs` и увидеть Swagger UI.
+- [x] Создать папку `adminbox` и открыть в VS Code.
+- [x] Создать `.gitignore` (добавить `.env`, `__pycache__`, `*.pyc`).
+- [x] Создать `requirements.txt` (список зависимостей).
+- [x] Создать `Dockerfile` (с флагом `--reload` для разработки).
+- [x] Создать `.env` (пароли для БД и `SECRET_KEY`).
+- [x] Создать `docker-compose.yml` (сервисы `db` и `app`).
+- [x] Создать папку `app` и внутри пустой `main.py` (с простым эндпоинтом `/`).
+- [x] Запустить `docker compose up -d --build`.
+- [x] Открыть `http://localhost:8000/docs` и увидеть Swagger UI.
 
 ---
 
