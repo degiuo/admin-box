@@ -13,6 +13,7 @@ __pycache__/
 
 # Docker
 postgres_data/
+docker-compose-main.yml
 
 # IDE (если используешь VS Code)
 .vscode/
