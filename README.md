@@ -104,3 +104,21 @@
 
 ---
 *Главное — не скорость, а то, что я возвращаюсь к проекту. Даже 15 минут в день лучше, чем 0.*
+
+---
+
+## 📂 Текущая структура проекта
+
+```text
+admin-box/
+├── .env
+├── .gitignore
+├── docker-compose.yml
+├── requirements.txt
+├── .venv/
+└── app/
+    ├── __init__.py
+    ├── main.py
+    ├── database.py
+    ├── models.py
+    └── schemas.py
