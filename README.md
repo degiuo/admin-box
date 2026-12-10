@@ -21,7 +21,7 @@
 *Цель: Описать 6 таблиц и создать их в базе.*
 
 - [ ] Создать `app/database.py` (подключение к PostgreSQL).
-- [ ] Создать `app/models.py`.
+- [x] Создать `app/models.py`.
 - [ ] Написать модель `Employee` (id, full_name, position, department, phone, email).
 - [ ] Написать модель `Asset` (id, name, type, ip_address, notes).
 - [ ] Написать модель `Credential` (id, asset_id, employee_id, login, password, notes). Прописать связи.
