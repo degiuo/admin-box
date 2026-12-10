@@ -122,3 +122,83 @@ admin-box/
     ├── database.py
     ├── models.py
     └── schemas.py
+```
+
+## 📂 Будущая структура проекта
+
+```text
+admin-box/
+│
+├── .env
+├── .gitignore
+├── docker-compose.yml
+├── requirements.txt
+│
+├── app/
+│   ├── __init__.py
+│   ├── main.py                 # Собирает приложение, подключает роутеры и шаблоны
+│   │
+│   ├── core/                   # Ядро (общее для всех модулей)
+│   │   ├── __init__.py
+│   │   ├── config.py           # Настройки (чтение .env)
+│   │   ├── database.py         # Подключение к БД (SessionLocal, Base)
+│   │   └── security.py         # JWT, хэширование паролей (позже)
+│   │
+│   ├── modules/                # Папка со всеми модулями (бизнес-логика)
+│   │   │
+│   │   ├── employees/          # Модуль "Сотрудники"
+│   │   │   ├── __init__.py
+│   │   │   ├── models.py       # Модель Employee
+│   │   │   ├── schemas.py      # Pydantic-схемы
+│   │   │   ├── router.py       # Эндпоинты (API для сотрудников)
+│   │   │   └── templates/      # HTML для сотрудников
+│   │   │       └── employee_card.html
+│   │   │
+│   │   ├── assets/             # Модуль "Оборудование/Сервисы"
+│   │   │   ├── __init__.py
+│   │   │   ├── models.py
+│   │   │   ├── schemas.py
+│   │   │   ├── router.py
+│   │   │   └── templates/
+│   │   │
+│   │   ├── credentials/        # Модуль "Пароли"
+│   │   │   ├── __init__.py
+│   │   │   ├── models.py       # Модель Credential (связующая)
+│   │   │   ├── schemas.py
+│   │   │   ├── router.py
+│   │   │   └── templates/
+│   │   │
+│   │   ├── instructions/       # Модуль "Памятки"
+│   │   │   ├── __init__.py
+│   │   │   ├── models.py
+│   │   │   ├── schemas.py
+│   │   │   ├── router.py
+│   │   │   └── templates/
+│   │   │
+│   │   ├── subscriptions/      # Модуль "Подписки"
+│   │   │   ├── __init__.py
+│   │   │   ├── models.py
+│   │   │   ├── schemas.py
+│   │   │   ├── router.py
+│   │   │   └── templates/
+│   │   │
+│   │   └── auth/               # Модуль "Авторизация" (вход в систему)
+│   │       ├── __init__.py
+│   │       ├── models.py       # Модель User
+│   │       ├── schemas.py
+│   │       ├── router.py
+│   │       └── templates/
+│   │           └── login.html
+│   │
+│   ├── templates/              # Глобальные шаблоны (каркас сайта)
+│   │   ├── base.html           # Базовый HTML (шапка, меню, подвал)
+│   │   └── index.html          # Главная страница (поиск)
+│   │
+│   └── static/                 # Глобальная статика
+│       ├── css/
+│       └── js/
+│
+└── alembic/                    # Миграции БД (в корне, чтобы видеть всё)
+    ├── versions/
+    └── env.py
+```
