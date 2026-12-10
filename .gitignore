@@ -1,3 +1,18 @@
+# Окружение Python
+.venv/
+venv/
+env/
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Переменные окружения (секреты)
 .env
-.venv
-__pycache__
+
+# Docker
+postgres_data/
+
+# IDE (если используешь VS Code)
+.vscode/
