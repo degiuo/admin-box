@@ -1,6 +1,9 @@
-from app.database import Base, relationship
-from sqlalchemy import Column, UUID, String, ForeignKey, Text, DateTime, Integer, Boolean
 import uuid
+from sqlalchemy import Column, String, Integer, DateTime, Boolean, ForeignKey, Text
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
+from app.database import Base
+
 
 class Employee(Base):
     __tablename__ = "employees" 
@@ -27,7 +30,7 @@ class Credential(Base):
     __tablename__ = "credentials"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
     asset_id = Column(UUID(as_uuid=True), ForeignKey("assets.id"), nullable=False)
-    employee_id = Column(UUID(as_uuid=True), ForeignKey("employees.id"), nullable=False)
+    employee_id = Column(UUID(as_uuid=True), ForeignKey("employees.id"), nullable=True)
     login = Column(String, nullable=False)
     password = Column(String, nullable=False)
     notes = Column(String)

@@ -28,11 +28,11 @@
 - [x] Написать модель `Instruction` (id, title, content, category).
 - [x] Написать модель `User` (id, username, password_hash).
 - [x] Написать модель `Subscription` (id, name, service_url, expires_at, notify_days_before, contact_info, notes).
-- [ ] Инициализировать Alembic (`alembic init alembic`).
-- [ ] Настроить `alembic/env.py` (подключить модели).
-- [ ] Создать миграцию (`alembic revision --autogenerate -m "create tables"`).
-- [ ] Применить миграцию (`alembic upgrade head`).
-- [ ] Зайти в базу через `docker exec` и проверить, что таблицы есть (`\dt`).
+- [x] Инициализировать Alembic (`alembic init alembic`).
+- [x] Настроить `alembic/env.py` (подключить модели).
+- [x] Создать миграцию (`alembic revision --autogenerate -m "create tables"`).
+- [x] Применить миграцию (`alembic upgrade head`).
+- [x] Зайти в базу через `docker exec` и проверить, что таблицы есть (`\dt`).
 
 ---
 

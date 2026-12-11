@@ -1,19 +1,17 @@
-# Окружение Python
 .venv/
 venv/
 env/
 
-# Кэш Python
 __pycache__/
 *.py[cod]
 *$py.class
+alembic/versions/__pycache__/
+alembic/__pycache__/
+app/__pycache__/
 
-# Переменные окружения (секреты)
 .env
 
-# Docker
 postgres_data/
 docker-compose-main.yml
 
-# IDE (если используешь VS Code)
 .vscode/
