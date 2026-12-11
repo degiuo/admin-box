@@ -20,14 +20,14 @@
 ## 🔵 Блок 2: Модели данных
 *Цель: Описать 6 таблиц и создать их в базе.*
 
-- [ ] Создать `app/database.py` (подключение к PostgreSQL).
+- [x] Создать `app/database.py` (подключение к PostgreSQL).
 - [x] Создать `app/models.py`.
-- [ ] Написать модель `Employee` (id, full_name, position, department, phone, email).
-- [ ] Написать модель `Asset` (id, name, type, ip_address, notes).
-- [ ] Написать модель `Credential` (id, asset_id, employee_id, login, password, notes). Прописать связи.
-- [ ] Написать модель `Instruction` (id, title, content, category).
-- [ ] Написать модель `User` (id, username, password_hash).
-- [ ] Написать модель `Subscription` (id, name, service_url, expires_at, notify_days_before, contact_info, notes).
+- [x] Написать модель `Employee` (id, full_name, position, department, phone, email).
+- [x] Написать модель `Asset` (id, name, type, ip_address, notes).
+- [x] Написать модель `Credential` (id, asset_id, employee_id, login, password, notes). Прописать связи.
+- [x] Написать модель `Instruction` (id, title, content, category).
+- [x] Написать модель `User` (id, username, password_hash).
+- [x] Написать модель `Subscription` (id, name, service_url, expires_at, notify_days_before, contact_info, notes).
 - [ ] Инициализировать Alembic (`alembic init alembic`).
 - [ ] Настроить `alembic/env.py` (подключить модели).
 - [ ] Создать миграцию (`alembic revision --autogenerate -m "create tables"`).
