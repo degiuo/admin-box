@@ -103,10 +103,10 @@ admin-box/
 ├── Dockerfile
 ├── alembic.ini
 ├── alembic
-|   ├── versions
-|   ├── README.md
-|   ├── env.py
-|   └── script.py.mako
+│   ├── versions
+│   ├── README.md
+│   ├── env.py
+│   └── script.py.mako
 └── app/
     ├── __init__.py
     ├── main.py
