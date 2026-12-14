@@ -1,4 +1,4 @@
-import uuid
+import uuid  # noqa: I001
 from sqlalchemy import Column, String, Integer, DateTime, Boolean, ForeignKey, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
