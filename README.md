@@ -106,7 +106,12 @@ admin-box/
     ├── main.py
     ├── database.py
     ├── models.py
-    └── schemas.py
+    ├── schemas.py
+    └── templates
+        ├── index.html
+        ├── profile.html
+        ├── results.html
+        └── upload.html
 ```
 
 ## 📂 Будущая структура проекта
