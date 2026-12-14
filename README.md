@@ -96,11 +96,17 @@
 
 ```text
 admin-box/
-├── .env
+├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
 ├── requirements.txt
-├── .venv/
+├── Dockerfile
+├── alembic.ini
+├── alembic
+|   ├── versions
+|   ├── README.md
+|   ├── env.py
+|   ├── script.py.mako
 └── app/
     ├── __init__.py
     ├── main.py
