@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AdminBox — Главная</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        
+        .top-nav { background: var(--panel); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-nav .logo { font-size: 1.5rem; font-weight: 700; }
+        .top-nav .logo span { color: var(--accent); }
+        .nav-links a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; transition: color 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .nav-links a:hover { color: var(--text); }
+        
+        .container { max-width: 800px; margin: 0 auto; padding: 4rem 1rem; }
+        
+        .search-form { position: relative; margin-bottom: 3rem; }
+        .search-input { width: 100%; background: var(--panel); border: 2px solid var(--border); color: var(--text); border-radius: 12px; padding: 1rem 1.5rem; font-size: 1.1rem; box-sizing: border-box; }
+        .search-input:focus { outline: none; border-color: var(--accent); }
+        
+        .list-group { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 2rem; }
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text); transition: background 0.2s; }
+        .list-item:last-child { border-bottom: none; }
+        .list-item:hover { background: rgba(255,255,255,0.03); }
+        .item-title { font-weight: 600; font-size: 1.1rem; margin-bottom: 0.25rem; }
+        .item-subtitle { color: var(--muted); font-size: 0.9rem; }
+        .item-badge { background: rgba(59, 130, 246, 0.1); color: #60a5fa; padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.8rem; }
+        
+        .empty-state { text-align: center; color: var(--muted); padding: 2rem; }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="logo">📦 Admin<span>Box</span></div>
+        <div class="nav-links">
+            <a href="/upload">📤 Загрузить данные</a>
+            <a href="/docs" target="_blank">🛠 API (Swagger)</a>
+            <a href="#" onclick="checkHealth(event)">🟢 Проверка сервера</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <form method="get" action="/" class="search-form" id="searchForm">
+            <input type="text" name="q" id="searchInput" class="search-input" placeholder="Введите ФИО сотрудника или название сервиса..." autofocus autocomplete="off">
+        </form>
+
+        <div id="resultsContainer"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('searchForm');
+        const input = document.getElementById('searchInput');
+        const resultsContainer = document.getElementById('resultsContainer');
+        let debounceTimer;
+        let currentController = null;
+
+        async function performSearch() {
+            const query = input.value;
+            
+            if (!query.trim()) {
+                resultsContainer.innerHTML = '';
+                return;
+            }
+
+            if (currentController) currentController.abort();
+            currentController = new AbortController();
+            resultsContainer.style.opacity = '0.5';
+
+            try {
+                const response = await fetch(`/search/?q=${encodeURIComponent(query)}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: currentController.signal
+                });
+                
+                const html = await response.text();
+                resultsContainer.innerHTML = html;
+                resultsContainer.style.opacity = '1';
+            } catch (error) {
+                if (error.name !== 'AbortError') console.error(error);
+                resultsContainer.style.opacity = '1';
+            }
+        }
+
+        input.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(performSearch, 300);
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            performSearch();
+        });
+
+        async function checkHealth(e) {
+            e.preventDefault();
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                
+                if (data.status === 'ok') {
+                    alert(`✅ Сервер работает!\nБаза данных: ${data.database}\n${data.message}`);
+                } else {
+                    alert(`❌ Ошибка!\nБаза данных: ${data.database}\n${data.message}`);
+                }
+            } catch (err) {
+                alert('Не удалось подключиться к серверу.');
+            }
+        }
+    </script>
+</body>
+</html>

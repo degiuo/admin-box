@@ -1,0 +1,39 @@
+{% if q %}
+    <div class="mb-4" style="color: var(--muted); margin-bottom: 1rem;">
+        Найдено по запросу: <b style="color: var(--text);">"{{ q }}"</b>
+    </div>
+
+    {% if employees %}
+        <h4 style="color: var(--muted); margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase;">Сотрудники</h4>
+        <div class="list-group mb-4">
+            {% for emp in employees %}
+            <a href="/employees/{{ emp.id }}" class="list-item">
+                <div>
+                    <div class="item-title">{{ emp.full_name }}</div>
+                    <div class="item-subtitle">{{ emp.position or 'Без должности' }} | {{ emp.department or 'Без отдела' }}</div>
+                </div>
+                <div class="item-badge">{{ emp.credentials|length }} доступов</div>
+            </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if assets %}
+        <h4 style="color: var(--muted); margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase;">Сервисы и оборудование</h4>
+        <div class="list-group">
+            {% for ast in assets %}
+            <a href="/assets/{{ ast.id }}" class="list-item">
+                <div>
+                    <div class="item-title">{{ ast.name }}</div>
+                    <div class="item-subtitle">IP: {{ ast.ip_address or 'Нет IP' }} | {{ ast.type or 'Без типа' }}</div>
+                </div>
+                <div class="item-badge">{{ ast.credentials|length }} доступов</div>
+            </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if not employees and not assets %}
+        <div style="text-align: center; color: var(--muted); padding: 2rem;">Ничего не найдено</div>
+    {% endif %}
+{% endif %}

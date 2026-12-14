@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | AdminBox</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a; --panel-bg: #1e293b; --panel-border: #334155;
+            --text-main: #f8fafc; --text-muted: #94a3b8; --accent: #3b82f6;
+        }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 3rem 1rem; }
+        
+        .back-link { display: inline-flex; align-items: center; color: var(--text-muted); text-decoration: none; margin-bottom: 2rem; font-weight: 500; transition: color 0.2s; }
+        .back-link:hover { color: var(--accent); }
+        
+        .header-card { background-color: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-start; }
+        .header-title { font-size: 2rem; font-weight: 700; margin: 0 0 0.5rem 0; }
+        .header-subtitle { color: var(--text-muted); margin: 0; font-size: 1.1rem; }
+        
+        .content-card { background-color: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; overflow: hidden; }
+        .card-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--panel-border); background: rgba(255, 255, 255, 0.02); font-weight: 600; font-size: 1.1rem; }
+        
+        .table-custom { width: 100%; margin: 0; border-collapse: collapse; }
+        .table-custom th, .table-custom td { padding: 1rem 1.5rem; text-align: left; border-bottom: 1px solid var(--panel-border); }
+        .table-custom th { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); }
+        .table-custom tr:last-child td { border-bottom: none; }
+        
+        .login-text { font-family: monospace; color: #93c5fd; background: rgba(147, 197, 253, 0.1); padding: 0.2rem 0.5rem; border-radius: 4px; }
+        .password-btn { font-family: monospace; cursor: pointer; background-color: var(--panel-border); color: var(--text-muted); padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.85rem; border: none; transition: all 0.2s; }
+        .password-btn:hover { background-color: #475569; color: white; }
+        .password-btn.revealed { background-color: var(--accent); color: white; }
+        .password-btn, .copy-btn {
+            background-color: var(--panel-border);
+            color: var(--text-muted);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+        }
+    
+        .password-btn:hover, .copy-btn:hover {
+            background-color: #475569;
+            color: white;
+        }
+        
+        .password-btn.revealed {
+            background-color: var(--accent);
+            color: white;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        .copy-btn.success {
+            background-color: #22c55e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/search/" class="back-link">← Назад к поиску</a>
+
+        <div class="header-card">
+            <div>
+                {% if employee %}
+                    <h1 class="header-title">{{ employee.full_name }}</h1>
+                    <p class="header-subtitle">{{ employee.position or 'Должность не указана' }} | {{ employee.department or 'Отдел не указан' }}</p>
+                {% elif asset %}
+                    <h1 class="header-title">{{ asset.name }}</h1>
+                    <p class="header-subtitle">Тип: {{ asset.type or 'Не указан' }} | IP: {{ asset.ip_address or 'Не указан' }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="content-card">
+            <div class="card-head">Все доступы ({{ employee.credentials|length if employee else asset.credentials|length }})</div>
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>{% if employee %}Сервис{% else %}Сотрудник{% endif %}</th>
+                        <th>Логин</th>
+                        <th>Пароль</th>
+                        <th>Заметки</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set creds = employee.credentials if employee else asset.credentials %}
+                    {% for cred in creds %}
+                    <tr>
+                        <td class="fw-medium">
+                            {% if employee %}{{ cred.asset.name if cred.asset else '—' }}
+                            {% else %}{{ cred.employee.full_name if cred.employee else 'Общий доступ' }}{% endif %}
+                        </td>
+                        <td><span class="login-text">{{ cred.login }}</span></td>
+                        <td>
+                           <div style="display: flex; gap: 8px; align-items: center;">
+                                <button class="password-btn" onclick="togglePassword(this, '{{ cred.password }}')" title="Показать/Скрыть">
+                                    <span class="icon">👁️</span>
+                                </button>
+                                <button class="copy-btn" onclick="copyToClipboard(this, '{{ cred.password }}')" title="Скопировать пароль">
+                                    <span class="icon">📋</span>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="text-muted small">{{ cred.notes or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+    function togglePassword(btn, password) {
+        if (btn.classList.contains('revealed')) {
+            btn.innerHTML = '<span class="icon">👁️</span>';
+            btn.classList.remove('revealed');
+        } else {
+            btn.textContent = password;
+            btn.classList.add('revealed');
+        }
+    }
+
+    async function copyToClipboard(btn, text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<span class="icon">✅</span>';
+            btn.classList.add('success');
+
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+                btn.classList.remove('success');
+            }, 1500);
+
+        } catch (err) {
+            console.error('Ошибка копирования: ', err);
+            alert('Не удалось скопировать пароль. Возможно, у браузера нет прав на доступ к буферу обмена.');
+        }
+    }
+</script>
+</body>
+</html>

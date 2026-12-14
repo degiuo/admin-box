@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AdminBox — Загрузка данных</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 3rem 1rem; display: flex; flex-direction: column; align-items: center; }
+        
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; margin: 0 0 0.5rem 0; }
+        .header a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+        .header a:hover { color: var(--accent); }
+
+        .drop-zone {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--panel);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 2rem;
+        }
+        .drop-zone.dragover {
+            border-color: var(--accent);
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        .drop-zone-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .drop-zone-text { font-size: 1.1rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .drop-zone-hint { color: var(--muted); font-size: 0.9rem; }
+
+        .status-box {
+            max-width: 600px;
+            width: 100%;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+            box-sizing: border-box;
+        }
+        .status-success { background: rgba(34, 197, 94, 0.1); border: 1px solid #22c55e; color: #4ade80; }
+        .status-error { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #f87171; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📦 AdminBox — Импорт данных</h1>
+        <a href="/search/">← Вернуться к поиску</a>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-icon">📄</div>
+        <div class="drop-zone-text">Перетащите CSV файл сюда</div>
+        <div class="drop-zone-hint">или нажмите, чтобы выбрать файл</div>
+        <input type="file" id="fileInput" accept=".csv" style="display: none;">
+    </div>
+
+    <div id="statusBox" class="status-box"></div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const statusBox = document.getElementById('statusBox');
+        
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                uploadFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                uploadFile(fileInput.files[0]);
+            }
+        });
+
+        async function uploadFile(file) {
+            if (!file.name.endsWith('.csv')) {
+                showStatus('Ошибка: Пожалуйста, загрузите файл .csv', 'error');
+                return;
+            }
+
+            showStatus('Загрузка и обработка файла...', 'success');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    let msg = data.message;
+                    if (data.errors && data.errors.length > 0) {
+                        msg += `<br><br><b>Ошибки:</b><br>` + data.errors.join('<br>');
+                    }
+                    showStatus(msg, 'success');
+                } else {
+                    showStatus(`Ошибка: ${data.detail || 'Неизвестная ошибка'}`, 'error');
+                }
+            } catch (err) {
+                showStatus(`Ошибка сети: ${err.message}`, 'error');
+            }
+        }
+
+        function showStatus(message, type) {
+            statusBox.style.display = 'block';
+            statusBox.className = `status-box status-${type}`;
+            statusBox.innerHTML = message;
+        }
+    </script>
+</body>
+</html>

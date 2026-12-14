@@ -15,3 +15,7 @@ postgres_data/
 docker-compose-main.yml
 
 .vscode/
+
+*.env
+*.pyc
+.pytest_cache/
