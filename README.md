@@ -117,7 +117,8 @@ admin-box/
         ├── index.html
         ├── profile.html
         ├── results.html
-        └── upload.html
+        ├── add.html
+        └── upload-csv.html
 ```
 
 ## 📂 Будущая структура проекта

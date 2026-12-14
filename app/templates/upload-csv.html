@@ -51,7 +51,7 @@
 <body>
     <div class="header">
         <h1>📦 AdminBox — Импорт данных</h1>
-        <a href="/search/">← Вернуться к поиску</a>
+        <a href="/">← Вернуться к поиску</a>
     </div>
 
     <div class="drop-zone" id="dropZone">
@@ -106,7 +106,7 @@
             formData.append('file', file);
 
             try {
-                const response = await fetch('/upload', {
+                const response = await fetch('/upload-csv', {
                     method: 'POST',
                     body: formData
                 });

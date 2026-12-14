@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AdminBox — Добавление данных</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --error: #ef4444; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        
+        .top-nav { background: var(--panel); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-nav .logo { font-size: 1.5rem; font-weight: 700; }
+        .top-nav .logo span { color: var(--accent); }
+        .top-nav a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; }
+        .top-nav a:hover { color: var(--text); }
+        
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+        .tab-buttons { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+        .tab-btn { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s; }
+        .tab-btn.active { background: var(--accent); color: white; }
+        
+        .form-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; display: none; }
+        .form-card.active { display: block; }
+        
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; color: var(--muted); margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .form-group label .required { color: var(--error); font-weight: 700; }
+        .form-group label .optional { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+        
+        .form-group input, .form-group select { 
+            width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); 
+            padding: 0.8rem 1rem; border-radius: 8px; font-size: 1rem; box-sizing: border-box; 
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+        
+        .submit-btn { background: var(--accent); color: white; border: none; padding: 1rem 2rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
+        .submit-btn:hover { background: #2563eb; }
+        
+        .status-msg { margin-top: 1rem; padding: 1rem; border-radius: 8px; display: none; }
+        .status-success { background: rgba(34, 197, 94, 0.1); color: #4ade80; border: 1px solid #22c55e; }
+        .status-error { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid var(--error); }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="logo">📦 Admin<span>Box</span></div>
+        <div>
+            <a href="/">🏠 Главная</a>
+            <a href="/docs">🛠 API</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Добавление данных</h2>
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="openTab(event, 'emp')">👤 Сотрудник</button>
+            <button class="tab-btn" onclick="openTab(event, 'asset')">🖥️ Сервис</button>
+            <button class="tab-btn" onclick="openTab(event, 'cred')">🔑 Пароль</button>
+        </div>
+
+        <div id="emp" class="form-card active">
+            <form id="formEmp">
+                <div class="form-group">
+                    <label>ФИО <span class="required">*</span></label>
+                    <input type="text" name="full_name" required>
+                </div>
+                <div class="form-group">
+                    <label>Должность <span class="optional">(необязательно)</span></label>
+                    <input type="text" name="position">
+                </div>
+                <div class="form-group">
+                    <label>Отдел <span class="optional">(необязательно)</span></label>
+                    <input type="text" name="department">
+                </div>
+                <div class="form-group">
+                    <label>Телефон <span class="optional">(необязательно)</span></label>
+                    <input type="text" name="phone">
+                </div>
+                <div class="form-group">
+                    <label>Email <span class="optional">(необязательно)</span></label>
+                    <input type="email" name="email">
+                </div>
+                <button type="submit" class="submit-btn">Добавить сотрудника</button>
+            </form>
+        </div>
+
+        <div id="asset" class="form-card">
+            <form id="formAsset">
+                <div class="form-group">
+                    <label>Название <span class="required">*</span></label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Тип (server, network, software) <span class="optional">(необязательно)</span></label>
+                    <input type="text" name="type">
+                </div>
+                <div class="form-group">
+                    <label>IP-адрес <span class="optional">(необязательно)</span></label>
+                    <input type="text" name="ip_address">
+                </div>
+                <div class="form-group">
+                    <label>Заметки <span class="optional">(необязательно)</span></label>
+                    <input type="text" name="notes">
+                </div>
+                <button type="submit" class="submit-btn">Добавить сервис</button>
+            </form>
+        </div>
+
+        <div id="cred" class="form-card">
+            <form id="formCred">
+                <div class="form-group">
+                    <label>Сервис <span class="required">*</span></label>
+                    <select name="asset_name" required>
+                        <option value="" disabled selected>Выберите сервис...</option>
+                        {% for asset in assets %}
+                            <option value="{{ asset.name }}">{{ asset.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Сотрудник <span class="optional">(оставь пустым для общего доступа)</span></label>
+                    <select name="employee_name">
+                        <option value="">— Общий доступ (без сотрудника) —</option>
+                        {% for emp in employees %}
+                            <option value="{{ emp.full_name }}">{{ emp.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Логин <span class="required">*</span></label>
+                    <input type="text" name="login" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль <span class="required">*</span></label>
+                    <input type="text" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label>Заметки <span class="optional">(необязательно)</span></label>
+                    <input type="text" name="notes">
+                </div>
+                <button type="submit" class="submit-btn">Добавить пароль</button>
+            </form>
+        </div>
+
+        <div id="statusBox" class="status-msg"></div>
+    </div>
+
+    <script>
+        function openTab(e, tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.form-card').forEach(c => c.classList.remove('active'));
+            e.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function showStatus(msg, isError = false) {
+            const box = document.getElementById('statusBox');
+            box.style.display = 'block';
+            box.className = 'status-msg ' + (isError ? 'status-error' : 'status-success');
+            box.textContent = msg;
+        }
+
+        async function handleFormSubmit(e, url) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            try {
+                const response = await fetch(url, { method: 'POST', body: formData });
+                const data = await response.json();
+                if (response.ok) {
+                    showStatus(data.message || 'Успешно');
+                    e.target.reset();
+                } else {
+                    showStatus(data.detail || 'Ошибка', true);
+                }
+            } catch (err) {
+                showStatus('Ошибка сети: ' + err.message, true);
+            }
+        }
+
+        document.getElementById('formEmp').addEventListener('submit', (e) => handleFormSubmit(e, '/add/employee'));
+        document.getElementById('formAsset').addEventListener('submit', (e) => handleFormSubmit(e, '/add/asset'));
+        document.getElementById('formCred').addEventListener('submit', (e) => handleFormSubmit(e, '/add/credential'));
+    </script>
+</body>
+</html>

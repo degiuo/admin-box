@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, status, Request, UploadFile, File
+from fastapi import FastAPI, Depends, HTTPException, status, Request, UploadFile, File, Form
 from fastapi.responses import HTMLResponse
 from app.database import engine, get_db, Base
 from sqlalchemy.orm import Session
@@ -135,17 +135,20 @@ def get_asset_profile(request: Request, asset_id: str, db: Session = Depends(get
     )
     
     
-@app.get("/upload")
+@app.get("/upload-csv")
 def upload_page(request: Request):
-    return templates.TemplateResponse(request=request, name="upload.html")
+    return templates.TemplateResponse(request=request, name="upload-csv.html")
 
-@app.post("/upload")
+@app.post("/upload-csv")
 async def upload_csv(file: UploadFile = File(...), db: Session = Depends(get_db)):
     if not file.filename.endswith('.csv'):
         raise HTTPException(status_code=400, detail="Пожалуйста, загрузите файл в формате CSV")
 
     content = await file.read()
-    decoded = content.decode('utf-8')
+    try:
+        decoded = content.decode('utf-8')
+    except UnicodeDecodeError:
+        decoded = content.decode('cp1251')
     
     reader = csv.DictReader(io.StringIO(decoded))
     
@@ -207,3 +210,78 @@ async def upload_csv(file: UploadFile = File(...), db: Session = Depends(get_db)
         "message": f"Файл {file.filename} успешно обработан. Добавлено записей: {added_count}",
         "errors": errors
     }
+    
+@app.get("/add")
+def add_page(request: Request, db: Session = Depends(get_db)):
+    employees = db.query(models.Employee).order_by(models.Employee.full_name).all()
+    assets = db.query(models.Asset).order_by(models.Asset.name).all()
+    return templates.TemplateResponse(
+        request=request, 
+        name="add.html", 
+        context={"employees": employees, "assets": assets}
+    )
+
+@app.post("/add/employee")
+def add_employee_manual(
+    full_name: str = Form(...),
+    position: str = Form(None),
+    department: str = Form(None),
+    phone: str = Form(None),
+    email: str = Form(None),
+    db: Session = Depends(get_db)
+):
+    if db.query(models.Employee).filter(models.Employee.full_name == full_name).first():
+        raise HTTPException(status_code=400, detail="Такой сотрудник уже есть")
+    
+    new_emp = models.Employee(
+        full_name=full_name, position=position, department=department, phone=phone, email=email
+    )
+    db.add(new_emp)
+    db.commit()
+    return {"message": f"Сотрудник {full_name} успешно добавлен!"}
+
+@app.post("/add/asset")
+def add_asset_manual(
+    name: str = Form(...),
+    type: str = Form(None),
+    ip_address: str = Form(None),
+    notes: str = Form(None),
+    db: Session = Depends(get_db)
+):
+    if db.query(models.Asset).filter(models.Asset.name == name).first():
+        raise HTTPException(status_code=400, detail="Такой сервис уже есть")
+    
+    new_asset = models.Asset(name=name, type=type, ip_address=ip_address, notes=notes)
+    db.add(new_asset)
+    db.commit()
+    return {"message": f"Сервис {name} успешно добавлен!"}
+
+@app.post("/add/credential")
+def add_credential_manual(
+    asset_name: str = Form(...),
+    employee_name: str = Form(None),
+    login: str = Form(...),
+    password: str = Form(...),
+    notes: str = Form(None),
+    db: Session = Depends(get_db)
+):
+    asset = db.query(models.Asset).filter(models.Asset.name == asset_name).first()
+    if not asset:
+        raise HTTPException(status_code=404, detail=f"Сервис '{asset_name}' не найден")
+    
+    employee = None
+    if employee_name:
+        employee = db.query(models.Employee).filter(models.Employee.full_name == employee_name).first()
+        if not employee:
+            raise HTTPException(status_code=404, detail=f"Сотрудник '{employee_name}' не найден")
+
+    new_cred = models.Credential(
+        asset_id=asset.id,
+        employee_id=employee.id if employee else None,
+        login=login,
+        password=password,
+        notes=notes
+    )
+    db.add(new_cred)
+    db.commit()
+    return {"message": f"Пароль для '{asset_name}' успешно добавлен!"}
