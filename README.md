@@ -106,7 +106,7 @@ admin-box/
 |   ├── versions
 |   ├── README.md
 |   ├── env.py
-|   ├── script.py.mako
+|   └── script.py.mako
 └── app/
     ├── __init__.py
     ├── main.py
