@@ -70,11 +70,13 @@
 
     <div class="container">
         <form method="get" action="/" class="search-form" id="searchForm">
-            <input type="text" name="q" id="searchInput" class="search-input" placeholder="Введите ФИО сотрудника или название сервиса..." autofocus autocomplete="off">
+            <input type="text" name="q" id="searchInput" class="search-input" placeholder="Поиск по ФИО или названию сервиса..." autofocus autocomplete="off">
             <button type="button" class="clear-btn" id="clearBtn" onclick="clearSearch()">✖</button>
         </form>
 
-        <div id="resultsContainer"></div>
+        <div id="resultsContainer">
+            {% include "results.html" %}
+        </div>
     </div>
 
     <script>
@@ -93,18 +95,31 @@
             }
         }
 
-        function clearSearch() {
+        async function loadAll() {
+            if (currentController) currentController.abort();
+            currentController = new AbortController();
+            resultsContainer.style.opacity = '0.5';
+            try {
+                const response = await fetch('/all/', { signal: currentController.signal });
+                resultsContainer.innerHTML = await response.text();
+            } catch (error) {
+                if (error.name !== 'AbortError') console.error(error);
+            } finally {
+                resultsContainer.style.opacity = '1';
+            }
+        }
+
+        async function clearSearch() {
             input.value = '';
-            resultsContainer.innerHTML = '';
             toggleClearButton();
             input.focus();
+            await loadAll();
         }
 
         async function performSearch() {
             const query = input.value;
-            
             if (!query.trim()) {
-                resultsContainer.innerHTML = '';
+                await loadAll();
                 return;
             }
 
@@ -117,12 +132,10 @@
                     headers: { 'X-Requested-With': 'XMLHttpRequest' },
                     signal: currentController.signal
                 });
-                
-                const html = await response.text();
-                resultsContainer.innerHTML = html;
-                resultsContainer.style.opacity = '1';
+                resultsContainer.innerHTML = await response.text();
             } catch (error) {
                 if (error.name !== 'AbortError') console.error(error);
+            } finally {
                 resultsContainer.style.opacity = '1';
             }
         }

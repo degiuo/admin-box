@@ -66,9 +66,22 @@ def create_credentials(credential: schemas.CredentialCreate, db: Session = Depen
 def get_credentials(db: Session = Depends(get_db)):
     return db.query(models.Credential).all()
 
-@app.get("/", response_class=HTMLResponse)
-def read_root(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", content={"q": ""})
+@app.get("/")
+def read_root(request: Request, db: Session = Depends(get_db)):
+    employees = db.query(models.Employee).order_by(models.Employee.full_name).all()
+    assets = db.query(models.Asset).order_by(models.Asset.name).all()
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"q": "", "employees": employees, "assets": assets}
+    )
+
+@app.get("/all/")
+def get_all(request: Request, db: Session = Depends(get_db)):
+    employees = db.query(models.Employee).order_by(models.Employee.full_name).all()
+    assets = db.query(models.Asset).order_by(models.Asset.name).all()
+    context = {"q": "", "employees": employees, "assets": assets}
+    return templates.TemplateResponse(request=request, name="results.html", context=context)
 
 @app.get("/search/")
 def search_page(request: Request, q: str = None, db: Session = Depends(get_db)):
