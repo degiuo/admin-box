@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, Field
 from uuid import UUID
 from datetime import datetime
 
@@ -59,7 +59,7 @@ class UserBase(BaseModel):
     username: str
     
 class UserCreate(UserBase):
-    password: str 
+    password: str = Field(min_length=6, max_length=128)
     
     
 class UserResponse(UserBase):
@@ -70,7 +70,7 @@ class SubscriptionBase(BaseModel):
     name: str
     service_url: str | None = None
     expires_at: datetime
-    notify_days_before: int = 7
+    notify_days_before: int = Field(default=7, ge=0, le=365)
     contact_info: str
     notes: str | None = None
     

@@ -121,8 +121,7 @@ def health_check(db: Session = Depends(get_db)):
             "database": "disconnected", 
             "message": f"Ошибка подключения к БД: {str(e)}"
         }
-    
-    
+       
 @app.get("/employees/{employee_id}")
 def get_employee_profile(request: Request, employee_id: str, db: Session = Depends(get_db)):
     employee = db.query(models.Employee).filter(models.Employee.id == employee_id).first()
@@ -146,8 +145,7 @@ def get_asset_profile(request: Request, asset_id: str, db: Session = Depends(get
         name="profile.html", 
         context={"asset": asset, "title": f"Сервис: {asset.name}"}
     )
-    
-    
+   
 @app.get("/upload-csv")
 def upload_page(request: Request):
     return templates.TemplateResponse(request=request, name="upload-csv.html")
@@ -236,13 +234,13 @@ def add_page(request: Request, db: Session = Depends(get_db)):
 
 @app.post("/add/employee")
 def add_employee_manual(
-    full_name: str = Form(...),
-    position: str = Form(None),
-    department: str = Form(None),
-    phone: str = Form(None),
-    email: str = Form(None),
-    db: Session = Depends(get_db)
-):
+        full_name: str = Form(...),
+        position: str = Form(None),
+        department: str = Form(None),
+        phone: str = Form(None),
+        email: str = Form(None),
+        db: Session = Depends(get_db)
+    ):
     if db.query(models.Employee).filter(models.Employee.full_name == full_name).first():
         raise HTTPException(status_code=400, detail="Такой сотрудник уже есть")
     
@@ -255,12 +253,12 @@ def add_employee_manual(
 
 @app.post("/add/asset")
 def add_asset_manual(
-    name: str = Form(...),
-    type: str = Form(None),
-    ip_address: str = Form(None),
-    notes: str = Form(None),
-    db: Session = Depends(get_db)
-):
+        name: str = Form(...),
+        type: str = Form(None),
+        ip_address: str = Form(None),
+        notes: str = Form(None),
+        db: Session = Depends(get_db)
+    ):
     if db.query(models.Asset).filter(models.Asset.name == name).first():
         raise HTTPException(status_code=400, detail="Такой сервис уже есть")
     
@@ -271,13 +269,13 @@ def add_asset_manual(
 
 @app.post("/add/credential")
 def add_credential_manual(
-    asset_name: str = Form(...),
-    employee_name: str = Form(None),
-    login: str = Form(...),
-    password: str = Form(...),
-    notes: str = Form(None),
-    db: Session = Depends(get_db)
-):
+        asset_name: str = Form(...),
+        employee_name: str = Form(None),
+        login: str = Form(...),
+        password: str = Form(...),
+        notes: str = Form(None),
+        db: Session = Depends(get_db)
+    ):
     asset = db.query(models.Asset).filter(models.Asset.name == asset_name).first()
     if not asset:
         raise HTTPException(status_code=404, detail=f"Сервис '{asset_name}' не найден")

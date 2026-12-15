@@ -8,7 +8,7 @@ from app.database import Base
 class Employee(Base):
     __tablename__ = "employees" 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
-    full_name = Column(String, nullable=True)
+    full_name = Column(String, nullable=False)
     position = Column(String)
     department = Column(String)
     phone = Column(String)
@@ -19,7 +19,7 @@ class Employee(Base):
 class Asset(Base):
     __tablename__ = "assets"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
-    name = Column(String, nullable=True, index=True)
+    name = Column(String, nullable=False, index=True)
     type = Column(String)
     ip_address = Column(String)
     notes = Column(String)
