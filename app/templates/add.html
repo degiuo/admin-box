@@ -167,7 +167,19 @@
             const formData = new FormData(e.target);
             try {
                 const response = await fetch(url, { method: 'POST', body: formData });
-                const data = await response.json();
+                const text = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    // Сервер вернул не JSON (например, HTML ошибки или редирект)
+                    if (response.redirected) {
+                        showStatus('Сессия истекла. Войдите заново.', true);
+                    } else {
+                        showStatus(`Ошибка сервера (${response.status}): ${text.slice(0, 200)}`, true);
+                    }
+                    return;
+                }
                 if (response.ok) {
                     showStatus(data.message || 'Успешно');
                     e.target.reset();

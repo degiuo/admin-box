@@ -2,13 +2,18 @@
     <h4 style="color: var(--muted); margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase;">Сотрудники</h4>
     <div class="list-group mb-4">
         {% for emp in employees %}
-        <a href="/employees/{{ emp.id }}" class="list-item">
+        <div class="list-item" onclick="location.href='/employees/{{ emp.id }}'" style="cursor: pointer;">
             <div>
                 <div class="item-title">{{ emp.full_name }}</div>
                 <div class="item-subtitle">{{ emp.position or 'Без должности' }} | {{ emp.department or 'Без отдела' }}</div>
             </div>
-            <div class="item-badge">{{ emp.credentials|length }} доступов</div>
-        </a>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="item-badge">{{ emp.credentials|length }} доступов</div>
+                {% if user and user.role == "admin" %}
+                <button class="delete-btn" onclick="deleteItem(event, '/employees/{{ emp.id }}', this)" title="Удалить">🗑️</button>
+                {% endif %}
+            </div>
+        </div>
         {% endfor %}
     </div>
 {% endif %}
@@ -17,13 +22,18 @@
     <h4 style="color: var(--muted); margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase;">Сервисы и оборудование</h4>
     <div class="list-group">
         {% for ast in assets %}
-        <a href="/assets/{{ ast.id }}" class="list-item">
+        <div class="list-item" onclick="location.href='/assets/{{ ast.id }}'" style="cursor: pointer;">
             <div>
                 <div class="item-title">{{ ast.name }}</div>
                 <div class="item-subtitle">IP: {{ ast.ip_address or 'Нет IP' }} | {{ ast.type or 'Без типа' }}</div>
             </div>
-            <div class="item-badge">{{ ast.credentials|length }} доступов</div>
-        </a>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="item-badge">{{ ast.credentials|length }} доступов</div>
+                {% if user and user.role == "admin" %}
+                <button class="delete-btn" onclick="deleteItem(event, '/assets/{{ ast.id }}', this)" title="Удалить">🗑️</button>
+                {% endif %}
+            </div>
+        </div>
         {% endfor %}
     </div>
 {% endif %}

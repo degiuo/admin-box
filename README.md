@@ -96,29 +96,42 @@
 
 ```text
 admin-box/
-├── .env.example
+├── .env
 ├── .gitignore
 ├── docker-compose.yml
 ├── requirements.txt
-├── Dockerfile
 ├── alembic.ini
-├── alembic
-│   ├── versions
-│   ├── README.md
+├── alembic/
 │   ├── env.py
-│   └── script.py.mako
-└── app/
-    ├── __init__.py
-    ├── main.py
-    ├── database.py
-    ├── models.py
-    ├── schemas.py
-    └── templates
-        ├── index.html
-        ├── profile.html
-        ├── results.html
-        ├── add.html
-        └── upload-csv.html
+│   └── versions/
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── database.py
+│   │   ├── deps.py
+│   │   ├── security.py
+│   │   └── templating.py
+│   ├── routers/
+│   │   ├── __init__.py
+│   │   ├── auth.py
+│   │   ├── employees.py
+│   │   ├── assets.py
+│   │   ├── credentials.py
+│   │   ├── profiles.py
+│   │   └── pages.py
+│   └── templates/
+│       ├── index.html
+│       ├── results.html
+│       ├── profile.html
+│       ├── add.html
+│       ├── upload-csv.html
+│       ├── login.html
+│       └── register.html
+└── .venv/
 ```
 
 ## 📂 Будущая структура проекта

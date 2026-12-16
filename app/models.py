@@ -1,8 +1,8 @@
-import uuid  # noqa: I001
+import uuid
 from sqlalchemy import Column, String, Integer, DateTime, Boolean, ForeignKey, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
-from app.database import Base
+from app.core.database import Base
 
 
 class Employee(Base):
@@ -50,6 +50,8 @@ class User(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
     username = Column(String, nullable=False, unique=True, index=True)
     password_hash = Column(String, nullable=False)
+    role = Column(String, default="user", nullable=False)
+    is_active = Column(Boolean, nullable=False, default=True)
     
 class Subscription(Base):
     __tablename__ = "subscriptions"
