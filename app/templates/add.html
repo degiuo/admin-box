@@ -13,6 +13,7 @@
         .top-nav .logo span { color: var(--accent); }
         .top-nav a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; }
         .top-nav a:hover { color: var(--text); }
+        .top-nav .logo a , a:link, a:visited, a:hover { color: var(--text); text-decoration: none; }
         
         .container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
         .tab-buttons { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
@@ -43,7 +44,7 @@
 </head>
 <body>
     <nav class="top-nav">
-        <div class="logo">📦 Admin<span>Box</span></div>
+        <div class="logo"><a href="/">📦 Admin<span>Box</a></span></div>
         <div>
             <a href="/">🏠 Главная</a>
             <a href="/docs">🛠 API</a>

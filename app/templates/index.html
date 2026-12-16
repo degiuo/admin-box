@@ -11,6 +11,7 @@
         .top-nav { background: var(--panel); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
         .top-nav .logo { font-size: 1.5rem; font-weight: 700; }
         .top-nav .logo span { color: var(--accent); }
+        .top-nav .logo a , a:link, a:visited, a:hover { color: var(--text); text-decoration: none; }
         .nav-links a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; transition: color 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
         .nav-links a:hover { color: var(--text); }
         
@@ -59,7 +60,7 @@
 </head>
 <body>
     <nav class="top-nav">
-        <div class="logo">📦 Admin<span>Box</span></div>
+        <div class="logo"><a href="/">📦 Admin<span>Box</a></span></div>
         <div class="nav-links">
             <a href="/add">➕ Добавить вручную</a>
             <a href="/upload-csv">📤 Загрузить CSV</a>
