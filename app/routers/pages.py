@@ -8,6 +8,7 @@ from app.core.database import get_db
 from app import models
 from app.core.deps import require_admin, get_current_user
 from app.core.templating import templates
+from datetime import datetime, timedelta
 
 router = APIRouter()
 
@@ -19,15 +20,18 @@ def read_root(request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/login", status_code=303)
 
     if user.role == "admin":
-        employees = db.query(models.Employee).order_by(models.Employee.full_name).all()
-        assets = db.query(models.Asset).order_by(models.Asset.name).all()
+        employees = db.query(models.Employee).filter(models.Employee.is_deleted == False).order_by(models.Employee.full_name).all()
+        assets = db.query(models.Asset).filter(models.Asset.is_deleted == False).order_by(models.Asset.name).all()
         return templates.TemplateResponse(
             request=request,
             name="index.html",
             context={"q": "", "employees": employees, "assets": assets, "user": user}
         )
 
-    employee = db.query(models.Employee).filter(models.Employee.full_name == user.username).first()
+    employee = db.query(models.Employee).filter(
+        models.Employee.full_name == user.username,
+        models.Employee.is_deleted == False
+    ).first()
     return templates.TemplateResponse(
         request=request,
         name="profile.html",
@@ -37,8 +41,8 @@ def read_root(request: Request, db: Session = Depends(get_db)):
 
 @router.get("/all/")
 def get_all(request: Request, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
-    employees = db.query(models.Employee).order_by(models.Employee.full_name).all()
-    assets = db.query(models.Asset).order_by(models.Asset.name).all()
+    employees = db.query(models.Employee).filter(models.Employee.is_deleted == False).order_by(models.Employee.full_name).all()
+    assets = db.query(models.Asset).filter(models.Asset.is_deleted == False).order_by(models.Asset.name).all()
     context = {"q": "", "employees": employees, "assets": assets, "user": user}
     return templates.TemplateResponse(request=request, name="results.html", context=context)
 
@@ -49,16 +53,17 @@ def search_page(request: Request, q: str = None, db: Session = Depends(get_db), 
     if not q:
         return HTMLResponse("")
     search_terms = q.split()
-    emp_query = db.query(models.Employee)
+    emp_query = db.query(models.Employee).filter(models.Employee.is_deleted == False)
     for term in search_terms:
         emp_query = emp_query.filter(models.Employee.full_name.ilike(f"%{term}%"))
     employees = emp_query.all()
-    asset_query = db.query(models.Asset)
+    asset_query = db.query(models.Asset).filter(models.Asset.is_deleted == False)
     for term in search_terms:
         asset_query = asset_query.filter(models.Asset.name.ilike(f"%{term}%"))
     assets = asset_query.all()
     context = {"q": q, "employees": employees, "assets": assets, "user": user}
     return templates.TemplateResponse(request=request, name="results.html", context=context)
+
 
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)):
@@ -136,8 +141,8 @@ async def upload_csv(file: UploadFile = File(...), db: Session = Depends(get_db)
 
 @router.get("/add")
 def add_page(request: Request, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
-    employees = db.query(models.Employee).order_by(models.Employee.full_name).all()
-    assets = db.query(models.Asset).order_by(models.Asset.name).all()
+    employees = db.query(models.Employee).filter(models.Employee.is_deleted == False).order_by(models.Employee.full_name).all()
+    assets = db.query(models.Asset).filter(models.Asset.is_deleted == False).order_by(models.Asset.name).all()
     return templates.TemplateResponse(
         request=request,
         name="add.html",
@@ -210,3 +215,36 @@ def add_credential_manual(
     db.add(new_cred)
     db.commit()
     return {"message": f"Пароль для '{asset_name}' успешно добавлен!"}
+
+@router.get("/trash")
+def trash_page(request: Request, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
+    cutoff = datetime.utcnow() - timedelta(days=7)
+    
+    # Удаляем физически то, что лежит в корзине больше 7 дней
+    db.query(models.Credential).filter(
+        models.Credential.is_deleted == True,
+        models.Credential.deleted_at < cutoff
+    ).delete(synchronize_session=False)
+    db.query(models.Employee).filter(
+        models.Employee.is_deleted == True,
+        models.Employee.deleted_at < cutoff
+    ).delete(synchronize_session=False)
+    db.query(models.Asset).filter(
+        models.Asset.is_deleted == True,
+        models.Asset.deleted_at < cutoff
+    ).delete(synchronize_session=False)
+    db.commit()
+    
+    deleted_employees = db.query(models.Employee).filter(models.Employee.is_deleted == True).all()
+    deleted_assets = db.query(models.Asset).filter(models.Asset.is_deleted == True).all()
+    deleted_credentials = db.query(models.Credential).filter(models.Credential.is_deleted == True).all()
+    return templates.TemplateResponse(
+        request=request,
+        name="trash.html",
+        context={
+            "employees": deleted_employees,
+            "assets": deleted_assets,
+            "credentials": deleted_credentials,
+            "user": user
+        }
+    )

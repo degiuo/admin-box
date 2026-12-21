@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AdminBox — Редактирование</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --error: #ef4444; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        .top-nav { background: var(--panel); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-nav .logo { font-size: 1.5rem; font-weight: 700; text-decoration: none; color: var(--text); }
+        .top-nav .logo span { color: var(--accent); }
+        .nav-links a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; }
+        .nav-links a:hover { color: var(--text); }
+        .container { max-width: 600px; margin: 0 auto; padding: 3rem 1rem; }
+        .form-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; color: var(--muted); margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .form-group input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.8rem 1rem; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        .form-group input:focus { outline: none; border-color: var(--accent); }
+        .actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
+        .btn { border: none; padding: 0.8rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-secondary { background: transparent; color: var(--muted); border: 1px solid var(--border); text-decoration: none; display: inline-block; }
+        .btn-secondary:hover { color: var(--text); border-color: var(--text); }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <a href="/" class="logo">📦 Admin<span>Box</span></a>
+        <div class="nav-links">
+            <a href="/">🏠 Главная</a>
+            <a href="/logout">🚪 Выйти</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1.5rem;">
+            {% if employee %}✏️ Редактировать сотрудника{% elif asset %}✏️ Редактировать сервис{% else %}✏️ Редактировать пароль{% endif %}
+        </h2>
+
+        <div class="form-card">
+            <form id="editForm">
+                {% if employee %}
+                    <div class="form-group">
+                        <label>ФИО</label>
+                        <input type="text" name="full_name" value="{{ employee.full_name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Должность</label>
+                        <input type="text" name="position" value="{{ employee.position or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Отдел</label>
+                        <input type="text" name="department" value="{{ employee.department or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="text" name="phone" value="{{ employee.phone or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" value="{{ employee.email or '' }}">
+                    </div>
+                {% elif asset %}
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" name="name" value="{{ asset.name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Тип</label>
+                        <input type="text" name="type" value="{{ asset.type or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>IP-адрес</label>
+                        <input type="text" name="ip_address" value="{{ asset.ip_address or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Заметки</label>
+                        <input type="text" name="notes" value="{{ asset.notes or '' }}">
+                    </div>
+                {% elif credential %}
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" name="login" value="{{ credential.login }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="text" name="password" value="{{ credential.password }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Заметки</label>
+                        <input type="text" name="notes" value="{{ credential.notes or '' }}">
+                    </div>
+                {% endif %}
+
+                <div class="actions">
+                    <a href="javascript:history.back()" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+            <div id="statusBox" style="margin-top: 1rem; display: none; padding: 1rem; border-radius: 8px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('editForm');
+        const statusBox = document.getElementById('statusBox');
+
+        function showStatus(msg, isError = false) {
+            statusBox.style.display = 'block';
+            statusBox.style.background = isError ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)';
+            statusBox.style.color = isError ? '#f87171' : '#4ade80';
+            statusBox.textContent = msg;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {};
+            new FormData(form).forEach((value, key) => {
+                if (value !== '') data[key] = value;
+            });
+
+            const url = "{{ action_url }}";
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    showStatus('Сохранено!');
+                    setTimeout(() => history.back(), 1000);
+                } else {
+                    showStatus(result.detail || 'Ошибка сохранения', true);
+                }
+            } catch (err) {
+                showStatus('Ошибка сети: ' + err.message, true);
+            }
+        });
+    </script>
+</body>
+</html>

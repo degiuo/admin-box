@@ -6,7 +6,7 @@ from alembic import context
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from app.database import Base, settings
+from app.core.database import Base, settings
 from app import models  
 
 config = context.config

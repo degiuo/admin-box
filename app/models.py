@@ -13,6 +13,8 @@ class Employee(Base):
     department = Column(String)
     phone = Column(String)
     email = Column(String)
+    is_deleted = Column(Boolean, default=False, nullable=False)
+    deleted_at = Column(DateTime, nullable=True)    
     
     credentials = relationship("Credential", back_populates="employee")
     
@@ -23,6 +25,8 @@ class Asset(Base):
     type = Column(String)
     ip_address = Column(String)
     notes = Column(String)
+    is_deleted = Column(Boolean, default=False, nullable=False)
+    deleted_at = Column(DateTime, nullable=True)
     
     credentials = relationship("Credential", back_populates="asset")
     
@@ -34,6 +38,8 @@ class Credential(Base):
     login = Column(String, nullable=False)
     password = Column(String, nullable=False)
     notes = Column(String)
+    is_deleted = Column(Boolean, default=False, nullable=False)
+    deleted_at = Column(DateTime, nullable=True)
     
     asset = relationship("Asset", back_populates="credentials")
     employee = relationship("Employee", back_populates="credentials")

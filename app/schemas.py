@@ -94,3 +94,21 @@ class UserRegister(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    
+class EmployeeUpdate(BaseModel):
+    full_name: str | None = None
+    position: str | None = None
+    department: str | None = None
+    phone: str | None = None
+    email: EmailStr | None = None
+
+class AssetUpdate(BaseModel):
+    name: str | None = None
+    type: str | None = None
+    ip_address: str | None = None
+    notes: str | None = None
+
+class CredentialUpdate(BaseModel):
+    login: str | None = None
+    password: str | None = None
+    notes: str | None = None

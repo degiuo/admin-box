@@ -19,7 +19,7 @@
         .back-link { display: inline-flex; align-items: center; color: var(--muted); text-decoration: none; margin-bottom: 2rem; font-weight: 500; transition: color 0.2s; }
         .back-link:hover { color: var(--accent); }
         
-        .header-card { background-color: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; }
+        .header-card { background-color: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-start; }
         .header-title { font-size: 2rem; font-weight: 700; margin: 0 0 0.5rem 0; }
         .header-subtitle { color: var(--muted); margin: 0; font-size: 1.1rem; }
         
@@ -37,6 +37,18 @@
         .password-btn.revealed { background-color: var(--accent); color: white; font-family: monospace; font-size: 0.9rem; }
         .copy-btn.success { background-color: #22c55e; color: white; }
         .empty-text { padding: 2rem; text-align: center; color: var(--muted); }
+        .btn-edit, .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--muted);
+        }
+        .btn-edit:hover { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .delete-btn:hover { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
     </style>
 </head>
 <body>
@@ -45,6 +57,7 @@
         <div class="nav-links">
             {% if user and user.role == "admin" %}
                 <a href="/add">➕ Добавить вручную</a>
+                <a href="/trash">🗑️ Корзина</a>
                 <a href="/upload-csv">📤 Загрузить CSV</a>
                 <a href="/docs" target="_blank">🛠 API</a>
             {% endif %}
@@ -59,8 +72,16 @@
 
         {% if employee %}
             <div class="header-card">
-                <h1 class="header-title">{{ employee.full_name }}</h1>
-                <p class="header-subtitle">{{ employee.position or 'Должность не указана' }} | {{ employee.department or 'Отдел не указан' }}</p>
+                <div>
+                    <h1 class="header-title">{{ employee.full_name }}</h1>
+                    <p class="header-subtitle">{{ employee.position or 'Должность не указана' }} | {{ employee.department or 'Отдел не указан' }}</p>
+                </div>
+                {% if user and user.role == "admin" %}
+                <div style="display: flex; gap: 10px;">
+                    <a href="/employees/{{ employee.id }}/edit" class="btn-edit" title="Редактировать">✏️</a>
+                    <button class="delete-btn" onclick="deleteProfile(event, '/employees/{{ employee.id }}')">🗑️</button>
+                </div>
+                {% endif %}
             </div>
 
             <div class="content-card">
@@ -72,6 +93,7 @@
                             <th>Логин</th>
                             <th>Пароль</th>
                             <th>Заметки</th>
+                            {% if user and user.role == "admin" %}<th></th>{% endif %}
                         </tr>
                     </thead>
                     <tbody>
@@ -86,6 +108,14 @@
                                 </div>
                             </td>
                             <td class="text-muted small">{{ cred.notes or '—' }}</td>
+                            {% if user and user.role == "admin" %}
+                            <td>
+                                <div style="display: flex; gap: 5px;">
+                                    <a href="/credentials/{{ cred.id }}/edit" class="btn-edit" style="font-size: 1.1rem;">✏️</a>
+                                    <button class="delete-btn" style="font-size: 1.1rem;" onclick="deleteItem(event, '/credentials/{{ cred.id }}', this)">🗑️</button>
+                                </div>
+                            </td>
+                            {% endif %}
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -94,8 +124,16 @@
 
         {% elif asset %}
             <div class="header-card">
-                <h1 class="header-title">{{ asset.name }}</h1>
-                <p class="header-subtitle">Тип: {{ asset.type or 'Не указан' }} | IP: {{ asset.ip_address or 'Не указан' }}</p>
+                <div>
+                    <h1 class="header-title">{{ asset.name }}</h1>
+                    <p class="header-subtitle">Тип: {{ asset.type or 'Не указан' }} | IP: {{ asset.ip_address or 'Не указан' }}</p>
+                </div>
+                {% if user and user.role == "admin" %}
+                <div style="display: flex; gap: 10px;">
+                    <a href="/assets/{{ asset.id }}/edit" class="btn-edit" title="Редактировать">✏️</a>
+                    <button class="delete-btn" onclick="deleteProfile(event, '/assets/{{ asset.id }}')">🗑️</button>
+                </div>
+                {% endif %}
             </div>
 
             <div class="content-card">
@@ -107,6 +145,7 @@
                             <th>Логин</th>
                             <th>Пароль</th>
                             <th>Заметки</th>
+                            {% if user and user.role == "admin" %}<th></th>{% endif %}
                         </tr>
                     </thead>
                     <tbody>
@@ -121,6 +160,14 @@
                                 </div>
                             </td>
                             <td class="text-muted small">{{ cred.notes or '—' }}</td>
+                            {% if user and user.role == "admin" %}
+                            <td>
+                                <div style="display: flex; gap: 5px;">
+                                    <a href="/credentials/{{ cred.id }}/edit" class="btn-edit" style="font-size: 1.1rem;">✏️</a>
+                                    <button class="delete-btn" style="font-size: 1.1rem;" onclick="deleteItem(event, '/credentials/{{ cred.id }}', this)">🗑️</button>
+                                </div>
+                            </td>
+                            {% endif %}
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -156,6 +203,28 @@
             } catch (err) {
                 alert('Не удалось скопировать пароль');
             }
+        }
+
+        async function deleteItem(e, url, btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!confirm('Точно удалить?')) return;
+            const response = await fetch(url, { method: 'DELETE' });
+            if (response.ok) {
+                const row = btn.closest('tr');
+                if (row) row.remove();
+            } else {
+                const data = await response.json();
+                alert(data.detail || 'Ошибка удаления');
+            }
+        }
+
+        async function deleteProfile(e, url) {
+            e.preventDefault();
+            if (!confirm('Удалить полностью?')) return;
+            const response = await fetch(url, { method: 'DELETE' });
+            if (response.ok) location.href = '/';
+            else alert('Ошибка удаления');
         }
     </script>
 </body>
