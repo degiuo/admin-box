@@ -112,3 +112,27 @@ class CredentialUpdate(BaseModel):
     login: str | None = None
     password: str | None = None
     notes: str | None = None
+    
+class SubscriptionBase(BaseModel):
+    name: str
+    service_url: str | None = None
+    expires_at: datetime
+    notify_days_before: int = 7
+    contact_info: str
+    notes: str | None = None
+
+class SubscriptionCreate(SubscriptionBase):
+    pass
+
+class SubscriptionUpdate(BaseModel):
+    name: str | None = None
+    service_url: str | None = None
+    expires_at: datetime | None = None
+    notify_days_before: int | None = None
+    contact_info: str | None = None
+    notes: str | None = None
+
+class SubscriptionResponse(SubscriptionBase):
+    id: UUID
+    is_notified: bool
+    model_config = ConfigDict(from_attributes=True)

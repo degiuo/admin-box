@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 
@@ -37,7 +37,7 @@ def delete_credential(credential_id: str, db: Session = Depends(get_db), user: m
     if not credential:
         raise HTTPException(status_code=404, detail="Пароль не найден")
     credential.is_deleted = True
-    credential.deleted_at = datetime.utcnow()
+    credential.deleted_at = datetime.now(timezone.utc)
     db.commit()
     return None
 

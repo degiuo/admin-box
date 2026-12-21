@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 
@@ -34,11 +34,11 @@ def delete_asset(asset_id: str, db: Session = Depends(get_db), user: models.User
         raise HTTPException(status_code=404, detail="Сервис не найден")
     
     asset.is_deleted = True
-    asset.deleted_at = datetime.utcnow()
+    asset.deleted_at = datetime.now(timezone.utc)
     
     for cred in asset.credentials:
         cred.is_deleted = True
-        cred.deleted_at = datetime.utcnow()
+        cred.deleted_at = datetime.now(timezone.utc)
     
     db.commit()
     return None

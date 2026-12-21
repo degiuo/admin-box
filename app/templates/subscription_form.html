@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ 'Редактировать' if sub else 'Добавить' }} подписку | AdminBox</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        .top-nav { background: var(--panel); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-nav .logo { font-size: 1.5rem; font-weight: 700; text-decoration: none; color: var(--text); }
+        .top-nav .logo span { color: var(--accent); }
+        .container { max-width: 600px; margin: 0 auto; padding: 3rem 1rem; }
+        .form-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; color: var(--muted); margin-bottom: 0.5rem; font-size: 0.9rem; }
+        input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.8rem 1rem; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        input:focus { outline: none; border-color: var(--accent); }
+        .actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
+        .btn { border: none; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-secondary { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <a href="/" class="logo">📦 Admin<span>Box</span></a>
+    </nav>
+
+    <div class="container">
+        <h2>{{ '✏️ Редактировать подписку' if sub else '➕ Новая подписка' }}</h2>
+        <div class="form-card">
+            <form method="post" action="{{ '/subscriptions/' ~ sub.id ~ '/edit' if sub else '/subscriptions/add' }}">
+                <div class="form-group">
+                    <label>Название</label>
+                    <input type="text" name="name" value="{{ sub.name if sub else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Ссылка на сервис</label>
+                    <input type="text" name="service_url" value="{{ sub.service_url if sub else '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Дата окончания</label>
+                    <input type="date" name="expires_at" value="{{ sub.expires_at.strftime('%Y-%m-%d') if sub else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Напомнить за (дней)</label>
+                    <input type="number" name="notify_days_before" value="{{ sub.notify_days_before if sub else 7 }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Контакт для уведомления (Telegram chat_id или email)</label>
+                    <input type="text" name="contact_info" value="{{ sub.contact_info if sub else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Заметки</label>
+                    <input type="text" name="notes" value="{{ sub.notes if sub else '' }}">
+                </div>
+                <div class="actions">
+                    <a href="/subscriptions" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

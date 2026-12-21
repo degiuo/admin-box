@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 
@@ -34,11 +34,11 @@ def delete_employee(employee_id: str, db: Session = Depends(get_db), user: model
         raise HTTPException(status_code=404, detail="Сотрудник не найден")
     
     employee.is_deleted = True
-    employee.deleted_at = datetime.utcnow()
+    employee.deleted_at = datetime.now(timezone.utc)
     
     for cred in employee.credentials:
         cred.is_deleted = True
-        cred.deleted_at = datetime.utcnow()
+        cred.deleted_at = datetime.now(timezone.utc)
     
     db.commit()
     return None

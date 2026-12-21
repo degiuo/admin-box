@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AdminBox — Подписки</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --error: #ef4444; --warn: #f59e0b; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        .top-nav { background: var(--panel); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-nav .logo { font-size: 1.5rem; font-weight: 700; text-decoration: none; color: var(--text); }
+        .top-nav .logo span { color: var(--accent); }
+        .nav-links a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; }
+        .nav-links a:hover { color: var(--text); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 3rem 1rem; }
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .btn { border: none; padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.95rem; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+        .btn-edit { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .btn-delete { background: rgba(239,68,68,0.15); color: #f87171; }
+        table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
+        tr:last-child td { border-bottom: none; }
+        .expired { color: var(--error); font-weight: 600; }
+        .soon { color: var(--warn); font-weight: 600; }
+        .empty { text-align: center; color: var(--muted); padding: 2rem; }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <a href="/" class="logo">📦 Admin<span>Box</span></a>
+        <div class="nav-links">
+            <a href="/">🏠 Главная</a>
+            <a href="/trash">🗑️ Корзина</a>
+            <a href="/logout">🚪 Выйти</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-actions">
+            <h2>📅 Подписки</h2>
+            <a href="/subscriptions/add" class="btn btn-primary">➕ Добавить подписку</a>
+        </div>
+
+        {% if subscriptions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Истекает</th>
+                        <th>Напомнить за</th>
+                        <th>Контакт</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in subscriptions %}
+                    {% set days_left = (sub.expires_at - now).days %}
+                    <tr>
+                        <td>{{ sub.name }}</td>
+                        <td class="{% if days_left < 0 %}expired{% elif days_left <= sub.notify_days_before %}soon{% endif %}">
+                            {{ sub.expires_at.strftime('%Y-%m-%d') }}
+                        </td>
+                        <td>{{ sub.notify_days_before }} дн.</td>
+                        <td>{{ sub.contact_info }}</td>
+                        <td>{{ '✅ Отправлено' if sub.is_notified else '⏳ Ожидает' }}</td>
+                        <td>
+                            <div style="display: flex; gap: 8px;">
+                                <a href="/subscriptions/{{ sub.id }}/edit" class="btn btn-sm btn-edit">✏️</a>
+                                <button class="btn btn-sm btn-delete" onclick="deleteSub('{{ sub.id }}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">Подписок пока нет.</div>
+        {% endif %}
+    </div>
+
+    <script>
+        async function deleteSub(id) {
+            if (!confirm('Удалить подписку?')) return;
+            const response = await fetch(`/subscriptions/${id}`, { method: 'DELETE' });
+            if (response.ok) location.reload();
+            else alert('Ошибка удаления');
+        }
+    </script>
+</body>
+</html>

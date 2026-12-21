@@ -8,7 +8,7 @@ from app.core.database import get_db
 from app import models
 from app.core.deps import require_admin, get_current_user
 from app.core.templating import templates
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 router = APIRouter()
 
@@ -218,7 +218,7 @@ def add_credential_manual(
 
 @router.get("/trash")
 def trash_page(request: Request, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
-    cutoff = datetime.utcnow() - timedelta(days=7)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
     
     # Удаляем физически то, что лежит в корзине больше 7 дней
     db.query(models.Credential).filter(
@@ -247,4 +247,14 @@ def trash_page(request: Request, db: Session = Depends(get_db), user: models.Use
             "credentials": deleted_credentials,
             "user": user
         }
+    )
+
+@router.get("/subscriptions")
+def subscriptions_page(request: Request, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
+    subs = db.query(models.Subscription).order_by(models.Subscription.expires_at).all()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    return templates.TemplateResponse(
+        request=request,
+        name="subscriptions.html",
+        context={"subscriptions": subs, "user": user, "now": now}
     )
