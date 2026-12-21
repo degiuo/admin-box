@@ -50,6 +50,7 @@
                 <thead>
                     <tr>
                         <th>Название</th>
+                        <th>Ссылка</th>
                         <th>Истекает</th>
                         <th>Напомнить за</th>
                         <th>Контакт</th>
@@ -62,6 +63,7 @@
                     {% set days_left = (sub.expires_at - now).days %}
                     <tr>
                         <td>{{ sub.name }}</td>
+                        <td><a href="{{sub.service_url}}" style="text-decoration: none; color: white;">{{sub.service_url}}</a></td>
                         <td class="{% if days_left < 0 %}expired{% elif days_left <= sub.notify_days_before %}soon{% endif %}">
                             {{ sub.expires_at.strftime('%Y-%m-%d') }}
                         </td>

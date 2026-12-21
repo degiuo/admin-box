@@ -258,3 +258,25 @@ def subscriptions_page(request: Request, db: Session = Depends(get_db), user: mo
         name="subscriptions.html",
         context={"subscriptions": subs, "user": user, "now": now}
     )
+    
+@router.post("/users/{user_id}/role")
+def set_user_role(user_id: str, role: str, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
+    target = db.query(models.User).filter(models.User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+    if role not in ("admin", "user"):
+        raise HTTPException(status_code=400, detail="Неверная роль")
+    if target.id == user.id:
+        raise HTTPException(status_code=400, detail="Нельзя менять роль самому себе")
+    target.role = role
+    db.commit()
+    return {"message": f"Роль пользователя {target.username} изменена на {role}"}
+
+@router.get("/users")
+def users_page(request: Request, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
+    users = db.query(models.User).order_by(models.User.username).all()
+    return templates.TemplateResponse(
+        request=request,
+        name="users.html",
+        context={"users": users, "user": user}
+    )
