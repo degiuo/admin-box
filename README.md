@@ -54,7 +54,7 @@ GET http://localhost:8000/setup-admins
 ```
 7. Открыть в браузере: http://localhost:8000
 
-##📂 Структура проекта
+## 📂 Структура проекта
 
 ```text
 admin-box/
